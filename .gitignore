@@ -1,0 +1,4 @@
+# исходники изображений — в репо идут только сжатые webp и og-image
+img/hero.jpg
+img/master-*.jpg
+img/work-*.jpg
