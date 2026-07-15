@@ -201,16 +201,14 @@ a { color: var(--ink); }
 /* ===== Лента барбера (сигнатура) ===== */
 .tape-clip {
   overflow: hidden;
-  margin-top: -26px;
   position: relative;
   z-index: 2;
-  padding: 14px 0;
 }
 
 .tape {
   overflow: hidden;
   background: var(--amber);
-  transform: rotate(-1.2deg) scale(1.02);
+  border-block: 1px solid #181203;
 }
 
 .tape-track {
