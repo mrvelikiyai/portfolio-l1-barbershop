@@ -1,5 +1,5 @@
 // ===== Константы интеграций (заменить при подключении) =====
-const TG_BOT_URL = "https://t.me/PLACEHOLDER_BOT?start=landing";
+const TG_BOT_URL = "https://t.me/cutebasw_bot?start=landing";
 const WEB3FORMS_KEY = "299a7e12-33a8-4ba7-b0a3-4bb6064f3798";
 
 // Все кнопки «Записаться» ведут в Telegram-бот
