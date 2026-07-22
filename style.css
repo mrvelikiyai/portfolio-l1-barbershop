@@ -71,6 +71,9 @@ a { color: var(--ink); }
   cursor: pointer;
   transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
+.btn[hidden] {
+  display: none;
+}
 
 .btn-primary {
   background: var(--amber);
