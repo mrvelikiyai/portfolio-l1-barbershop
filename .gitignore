@@ -2,3 +2,8 @@
 img/hero.jpg
 img/master-*.jpg
 img/work-*.jpg
+TZ.md
+node_modules/
+.next/
+out/
+*.tsbuildinfo

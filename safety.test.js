@@ -1,13 +1,20 @@
 const assert = require("node:assert");
 const fs = require("node:fs");
 
-const script = fs.readFileSync("./script.js", "utf8");
-const html = fs.readFileSync("./index.html", "utf8");
+const page = fs.readFileSync("./app/page.tsx", "utf8");
+const packageJson = JSON.parse(fs.readFileSync("./package.json", "utf8"));
+const workflow = fs.readFileSync("./.github/workflows/deploy-pages.yml", "utf8");
 
-assert.ok(!script.includes("WEB3FORMS_KEY"));
-assert.ok(!script.includes("web3forms"));
-assert.ok(!html.includes('type="tel"'));
-assert.ok(!html.includes(">Отзывы<"));
-assert.ok(!html.includes("Разработка —"));
+assert.ok(!page.includes('type="tel"'));
+assert.ok(!page.includes("+7 (900) 000-00-00"));
+assert.ok(!page.includes("ул. Пушкина"));
+assert.ok(!page.includes("Отзывы"));
+assert.ok(!page.includes("<form"));
+assert.ok(page.includes("портфолио-концепция"));
+assert.ok(page.includes("Великолепие Технологий"));
+assert.ok(page.includes("демо-запись"));
+assert.ok(packageJson.dependencies.next);
+assert.ok(packageJson.dependencies.react);
+assert.ok(workflow.includes("actions/deploy-pages"));
 
-console.log("ok - CUTBASE не собирает контакты на лендинге и оформлен от имени студии");
+console.log("ok - CUTBASE работает на Next.js и честно обозначен как безопасное демо");
