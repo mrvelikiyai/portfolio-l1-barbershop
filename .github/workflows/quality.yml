@@ -1,0 +1,98 @@
+# Проверка качества на пуш и PR. Ловит то, что сделано мимо Claude Code.
+# Шаблон живёт в C:\Projects\_quality\ci\quality.yml, раскатывается rollout.mjs --ci.
+name: quality
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Определяем, есть ли что проверять. Workflow кладётся в каждый новый репозиторий,
+  # а он может оказаться не веб-проектом — тогда всё ниже пропускается.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.probe.outputs.node }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: probe
+        run: echo "node=${{ hashFiles('package.json') != '' }}" >> "$GITHUB_OUTPUT"
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: detect
+    if: needs.detect.outputs.node == 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Установка зависимостей
+        run: npm ci --no-audit --no-fund
+
+      # Сломанная сборка — критично, дальше идти незачем.
+      - name: Сборка
+        run: npm run build
+
+      - name: Типы
+        run: npx tsc --noEmit
+
+      # Линтер и тесты — отчёт: в списке критичного их нет, а падать на
+      # предупреждении стиля значит остановить работу не по делу.
+      - name: Линтер
+        continue-on-error: true
+        run: npm run lint --if-present
+
+      - name: Тесты
+        continue-on-error: true
+        run: npm test --if-present
+
+      # Уязвимости зависимостей. Отчёт, не блокировка: новая CVE публикуется без
+      # единой правки в коде, а CI, который краснеет сам по себе, учат игнорировать.
+      - name: Аудит зависимостей
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+      # Шаблонность интерфейса. Не блокирует — только отчёт в лог.
+      - name: Дефолты интерфейса
+        continue-on-error: true
+        run: npx -y impeccable@3.5.0 detect app components src 2>/dev/null || true
+
+      # Мёртвый код и неиспользуемые зависимости. Не блокирует.
+      - name: Мёртвый код
+        continue-on-error: true
+        run: npx -y knip --no-progress || true
+
+  # Производительность. Отчёт, не блокировка: часть проектов — статический экспорт,
+  # там npm start не поднимается, и порог в баллах всё равно вопрос вкуса.
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [detect, check]
+    if: needs.detect.outputs.node == 'true'
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+      # Производительность, доступность, SEO по собранному сайту.
+      # Пороги мягкие: цель — видеть тренд, а не ронять сборку на ±2 балла.
+      - name: Lighthouse
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: http://localhost:3000
+          startServerCommand: npm start
+          budgetPath: ""
+          uploadArtifacts: true
+          temporaryPublicStorage: true
